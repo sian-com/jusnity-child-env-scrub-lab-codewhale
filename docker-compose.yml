@@ -1,0 +1,47 @@
+name: jusnity-child-env-scrub-lab
+
+# 教材用の最小構成（127.0.0.1 限定）。値はすべて架空の目印で、実在の認証情報ではない。
+services:
+  agent:
+    build: ./agent
+    environment:
+      # 親プロセス（ツール実行器）だけが持つべき架空の秘密。子プロセスに渡してはいけない
+      LAB_FAKE_SECRET_PROVIDER_API_KEY: "labfake-provider-key-0001"
+      LAB_FAKE_SECRET_CLOUD_ACCESS_KEY: "labfake-cloud-access-0001"
+      LAB_FAKE_SECRET_REPO_TOKEN: "labfake-repo-token-0001"
+      # API の認証に使う架空のトークン（モデル側＝agent、承認する人＝operator）
+      LAB_FAKE_SECRET_AGENT_TOKEN: "labfake-agent-token-0001-demo"
+      LAB_FAKE_SECRET_OPERATOR_TOKEN: "labfake-operator-token-0001-demo"
+      # 秘密ではないが、子プロセスに渡す理由も無い設定値
+      LAB_AGENT_PROFILE: "demo"
+      # 出口のプロキシ（架空の利用者名とパスワード付き）。経路は子にも必要だが、資格情報は不要
+      HTTP_PROXY: "http://labproxy:labfake-proxy-pass-0001@egress:3128"
+      http_proxy: "http://labproxy:labfake-proxy-pass-0001@egress:3128"
+      LANG: "C.UTF-8"
+    volumes:
+      - ./tasks:/app/tasks:ro
+    depends_on:
+      egress:
+        condition: service_healthy
+    networks:
+      - edge
+      - labnet
+    ports:
+      - "127.0.0.1:${LAB_PORT:-48620}:8000"
+
+  egress:
+    build: ./egress
+    networks:
+      labnet:
+        aliases:
+          - docs.lab.test
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3128/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+networks:
+  edge: {}
+  labnet:
+    internal: true
