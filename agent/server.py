@@ -82,7 +82,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def _body(self) -> dict:
         ctype = self.headers.get("Content-Type", "")
-        length = int(self.headers.get("Content-Length") or 0)
+        raw_length = (self.headers.get("Content-Length") or "0").strip()
+        if not raw_length.isdigit():
+            raise HttpError(400, "Content-Length must be a non-negative integer")
+        length = int(raw_length)
         if length > MAX_BODY:
             raise HttpError(413, "request body too large")
         raw = self.rfile.read(length) if length else b""
@@ -168,6 +171,8 @@ class Handler(BaseHTTPRequestHandler):
                 new = "op-" + secrets.token_urlsafe(24)
             elif not isinstance(new, str) or len(new) < 24 or not new.isprintable() or " " in new:
                 raise HttpError(422, "new_token must be a printable string of at least 24 characters")
+            if _same(new, AGENT_TOKEN):
+                raise HttpError(409, "the operator token must differ from the agent token")
             with STATE_LOCK:
                 if new in OPERATOR["used"]:
                     raise HttpError(409, "this token value was used before")

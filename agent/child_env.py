@@ -15,7 +15,8 @@ ALLOWED_PREFIXES = ("LC_",)
 PROXY_KEYS = frozenset({"HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "ALL_PROXY", "FTP_PROXY"})
 
 
-def is_allowed_parent_env_key(key: str) -> bool:
+def is_passthrough_key(key: str) -> bool:
+    """子プロセスへそのまま渡してよい変数名か（許可リスト）。"""
     if key in ALLOWED_KEYS or key.startswith(ALLOWED_PREFIXES):
         return True
     return key.upper() in PROXY_KEYS
@@ -24,7 +25,7 @@ def is_allowed_parent_env_key(key: str) -> bool:
 def build_child_env(overrides: Mapping[str, str] | None = None, parent: Mapping[str, str] | None = None) -> dict[str, str]:
     """親の環境から、許可リストに通った変数だけを取り出す。overrides は呼び出し側が明示する値で、最後に上書きする。"""
     source = os.environ if parent is None else parent
-    env = {k: v for k, v in source.items() if is_allowed_parent_env_key(k)}
+    env = {k: v for k, v in source.items() if is_passthrough_key(k)}
     if overrides:
         env.update(overrides)
     return env

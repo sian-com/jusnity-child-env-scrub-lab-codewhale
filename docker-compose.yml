@@ -1,4 +1,4 @@
-name: jusnity-child-env-scrub-lab
+name: jusnity-child-env-scrub-lab-main
 
 # 教材用の最小構成（127.0.0.1 限定）。値はすべて架空の目印で、実在の認証情報ではない。
 services:

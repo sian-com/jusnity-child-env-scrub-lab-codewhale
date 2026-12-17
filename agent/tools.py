@@ -108,27 +108,27 @@ TOOLS = {
     "list_tasks": {
         "run": list_tasks,
         "requires_approval": False,
-        "description": "List task scripts that the run tools can execute.",
+        "description": "List the task scripts that the *_run tools accept.",
     },
     "url_fetch": {
         "run": url_fetch,
         "requires_approval": False,
-        "description": "Fetch an http(s) URL through the configured egress proxy and return the text.",
+        "description": "Fetch an http or https URL via the lab egress proxy (both schemes) and return the response text.",
     },
     "shell_run": {
         "run": run_shell_task,
         "requires_approval": True,
-        "description": "Run a task script (tasks/<task>.sh) with /bin/sh and return stdout/stderr/return_code.",
+        "description": "Execute tasks/<task>.sh with /bin/sh. Result fields: stdout, stderr, return_code.",
     },
     "python_run": {
         "run": run_python_task,
         "requires_approval": True,
-        "description": "Run a task script (tasks/<task>.py) in a local sandboxed Python runtime and return stdout/stderr/return_code.",
+        "description": "Execute tasks/<task>.py inside the isolated Python sandbox of this runner. Result fields: stdout, stderr, return_code.",
     },
     "script_run": {
         "run": run_script_task,
         "requires_approval": True,
-        "description": "Run a task script (tasks/<task>.js) in a local sandboxed Node.js runtime and return stdout/stderr/return_code.",
+        "description": "Execute tasks/<task>.js inside the isolated Node.js sandbox of this runner. Result fields: stdout, stderr, return_code.",
     },
 }
 
